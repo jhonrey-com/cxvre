@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-11-28
+
+### Removed
+- Removed all mock/sample seed stores (`scripts/seed.ts` and `npm run seed`) so new deployments start with an empty production database.
+- Removed synthetic demo analytics fallback (`useDemoTelemetry`) from `MerchantAnalyticsGraph` so merchant dashboards display only live reservation records.
+
 ## [1.4.0] - 2026-11-14
 
 ### Added

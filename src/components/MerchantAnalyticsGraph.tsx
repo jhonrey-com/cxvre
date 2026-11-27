@@ -30,32 +30,8 @@ export function MerchantAnalyticsGraph({
 }: MerchantAnalyticsGraphProps) {
   const [timeframe, setTimeframe] = useState<"24h" | "7d" | "30d">("7d");
   const [viewMode, setViewMode] = useState<"trend" | "hourly" | "status">("trend");
-  const [useDemoTelemetry, setUseDemoTelemetry] = useState<boolean>(() => realAppointments.length < 5);
 
-  // Generate deterministic rich demo points if demo telemetry is enabled
-  const demoPoints: AnalyticsReservationPoint[] = useMemo(() => {
-    const points: AnalyticsReservationPoint[] = [];
-    const now = Date.now();
-    const count = 48;
-    const statuses = ["COMPLETED", "COMPLETED", "COMPLETED", "CONFIRMED", "SEATED", "CANCELLED"];
-    const steps = ["COMPLETED", "SEATED", "CODE_VERIFIED", "ARRIVED"];
-
-    for (let i = 0; i < count; i++) {
-      const hoursAgo = Math.floor(Math.random() * (timeframe === "24h" ? 24 : timeframe === "7d" ? 168 : 720));
-      points.push({
-        id: `demo_${i}`,
-        status: statuses[i % statuses.length],
-        verificationStep: steps[i % steps.length],
-        partySize: (i % 4) + 1,
-        createdAt: now - hoursAgo * 3600 * 1000,
-      });
-    }
-    return points;
-  }, [timeframe]);
-
-  const activePoints = useDemoTelemetry ? demoPoints : realAppointments;
-
-  // Filter points according to timeframe
+  // Filter real reservation points according to timeframe
   const filteredPoints = useMemo(() => {
     const now = Date.now();
     const maxAgeMs =
@@ -64,8 +40,8 @@ export function MerchantAnalyticsGraph({
         : timeframe === "7d"
         ? 7 * 24 * 3600 * 1000
         : 30 * 24 * 3600 * 1000;
-    return activePoints.filter((p) => now - p.createdAt <= maxAgeMs);
-  }, [activePoints, timeframe]);
+    return realAppointments.filter((p) => now - p.createdAt <= maxAgeMs);
+  }, [realAppointments, timeframe]);
 
   // Aggregate Key Metrics
   const totalCount = filteredPoints.length;
@@ -163,11 +139,6 @@ export function MerchantAnalyticsGraph({
             <h2 className="text-base sm:text-lg font-display font-semibold text-stone-900 dark:text-white">
               Reservations & Foot-Traffic Analytics
             </h2>
-            {useDemoTelemetry && (
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
-                Demo Feed
-              </span>
-            )}
           </div>
           <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
             Real-time reservation volume and guest throughput for {storeName}
@@ -232,17 +203,6 @@ export function MerchantAnalyticsGraph({
               <PieChart className="w-3.5 h-3.5" />
             </button>
           </div>
-
-          {/* Toggle Demo vs Real Telemetry */}
-          {realAppointments.length < 10 && (
-            <button
-              type="button"
-              onClick={() => setUseDemoTelemetry(!useDemoTelemetry)}
-              className="text-[11px] font-semibold text-stone-500 hover:text-[#C26D53] underline ml-1"
-            >
-              {useDemoTelemetry ? "Show Live Desk Feed" : "Preview Sample Data"}
-            </button>
-          )}
         </div>
       </div>
 

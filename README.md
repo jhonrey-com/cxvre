@@ -40,7 +40,6 @@ git clone https://github.com/jhonrey-com/cxvre.git
 cd cxvre
 npm install
 cp .env.example .env.local
-npm run seed
 npm run dev
 ```
 

@@ -1,6 +1,6 @@
 {
   "name": "cxvre",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "private": true,
   "scripts": {
     "dev": "next dev -H 0.0.0.0",
@@ -15,7 +15,6 @@
     "test:all": "npm run test:unit && npm run test:integration && npm run test:perf",
     "verify": "node ops/verify-gate.mjs",
     "ci:watch": "node ops/verify-gate.mjs",
-    "seed": "tsx scripts/seed.ts",
     "deploy:prod": "node ops/deploy.mjs",
     "release:patch": "npm version patch",
     "release:minor": "npm version minor",
