@@ -1,0 +1,47 @@
+{
+  "name": "cxvre",
+  "version": "1.4.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -H 0.0.0.0",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run test:all",
+    "test:unit": "tsx tests/unit/test_crypto.ts && tsx tests/unit/test_db.ts && tsx tests/unit/test_schemas.ts && tsx tests/unit/test_legal.ts && tsx tests/unit/test_phase2_units.ts && tsx tests/unit/test_phase3_units.ts && tsx tests/unit/test_phase7_units.ts && tsx tests/unit/test_phase8_units.ts && tsx tests/unit/test_phase9_units.ts && tsx tests/unit/test_phase10_units.ts && tsx tests/unit/test_phase11_units.ts && tsx tests/unit/test_phase12_units.ts && tsx tests/unit/test_phase13_units.ts",
+    "test:integration": "tsx tests/integration/test_lifecycle.ts && tsx tests/integration/test_phase2_integration.ts && tsx tests/integration/test_phase3_integration.ts && tsx tests/integration/test_phase7_integration.ts && tsx tests/integration/test_phase8_integration.ts && tsx tests/integration/test_phase10_integration.ts && tsx tests/integration/test_phase11_integration.ts && tsx tests/integration/test_phase12_integration.ts && tsx tests/integration/developer-docs.test.ts",
+    "test:perf": "tsx tests/performance/test_benchmarks.ts",
+    "test:all": "npm run test:unit && npm run test:integration && npm run test:perf",
+    "verify": "node ops/verify-gate.mjs",
+    "ci:watch": "node ops/verify-gate.mjs",
+    "seed": "tsx scripts/seed.ts",
+    "deploy:prod": "node ops/deploy.mjs",
+    "release:patch": "npm version patch",
+    "release:minor": "npm version minor",
+    "release:major": "npm version major"
+  },
+  "dependencies": {
+    "@types/leaflet": "^1.9.22",
+    "clsx": "^2.1.1",
+    "leaflet": "^1.9.4",
+    "lucide-react": "^1.70.0",
+    "next": "^14.2.35",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tailwind-merge": "^3.7.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0",
+    "autoprefixer": "^10.4.20",
+    "eslint": "^8.57.0",
+    "eslint-config-next": "^14.2.35",
+    "postcss": "^8.4.47",
+    "tailwindcss": "^3.4.13",
+    "tsx": "^4.23.15",
+    "typescript": "^5.6.2"
+  }
+}

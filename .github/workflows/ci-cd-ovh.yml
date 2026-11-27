@@ -1,0 +1,123 @@
+name: CXVRE CI/CD & OVHcloud VPS Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  audit-and-test:
+    name: Code Hygiene, 3-Tier Tests & Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: "npm"
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: TypeScript Typecheck Audit
+        run: npm run typecheck
+
+      - name: ESLint Code Hygiene Audit
+        run: npm run lint
+
+      - name: Tier 1: Unit Test Suite
+        run: npm run test:unit
+
+      - name: Tier 2: Full Lifecycle Integration Test Suite
+        run: npm run test:integration
+
+      - name: Tier 3: Performance & Load Benchmarks
+        run: npm run test:perf
+
+      - name: Next.js Production Build
+        run: npm run build
+
+  deploy-ovh:
+    name: Deploy to OVHcloud VPS (Debian/Ubuntu)
+    needs: audit-and-test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Configure SSH Agent
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.OVH_VPS_SSH_KEY }}
+
+      - name: Add OVHcloud VPS to Known Hosts
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keyscan -p ${{ secrets.OVH_VPS_PORT || '22' }} ${{ secrets.OVH_VPS_HOST }} >> ~/.ssh/known_hosts
+
+      - name: Remote Pre-Deploy SQLite Database Snapshot
+        env:
+          HOST: ${{ secrets.OVH_VPS_HOST }}
+          USER: ${{ secrets.OVH_VPS_USER || 'cxvre-deploy' }}
+          PORT: ${{ secrets.OVH_VPS_PORT || '22' }}
+        run: |
+          ssh -p $PORT $USER@$HOST "mkdir -p /var/www/cxvre/backups && if [ -f /var/www/cxvre/data/cxvre.db ]; then sqlite3 /var/www/cxvre/data/cxvre.db \".backup '/var/www/cxvre/backups/pre-deploy-\$(date +%s).db'\"; fi"
+
+      - name: Data-Safe Rsync Code Transfer
+        env:
+          HOST: ${{ secrets.OVH_VPS_HOST }}
+          USER: ${{ secrets.OVH_VPS_USER || 'cxvre-deploy' }}
+          PORT: ${{ secrets.OVH_VPS_PORT || '22' }}
+        run: |
+          rsync -avz -e "ssh -p $PORT" --delete \
+            --exclude 'node_modules/' \
+            --exclude '.git/' \
+            --exclude '.next/' \
+            --exclude 'data/' \
+            --exclude '*.db*' \
+            --exclude '.env*' \
+            --exclude 'backups/' \
+            ./ $USER@$HOST:/var/www/cxvre/
+
+      - name: Remote Production Build & Zero-Downtime PM2 Reload
+        env:
+          HOST: ${{ secrets.OVH_VPS_HOST }}
+          USER: ${{ secrets.OVH_VPS_USER || 'cxvre-deploy' }}
+          PORT: ${{ secrets.OVH_VPS_PORT || '22' }}
+        run: |
+          ssh -p $PORT $USER@$HOST "cd /var/www/cxvre && npm ci && npm run build && pm2 reload ecosystem.config.cjs --update-env || pm2 start ecosystem.config.cjs"
+
+      - name: Post-Deploy Health Check Circuit Breaker
+        env:
+          HOST: ${{ secrets.OVH_VPS_HOST }}
+          USER: ${{ secrets.OVH_VPS_USER || 'cxvre-deploy' }}
+          PORT: ${{ secrets.OVH_VPS_PORT || '22' }}
+        run: |
+          ssh -p $PORT $USER@$HOST "
+            for i in 1 2 3 4 5; do
+              STATUS=\$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/api/health || true)
+              if [ \"\$STATUS\" = '200' ]; then
+                echo 'Health check HTTP 200 OK - Deployment Verified'
+                exit 0
+              fi
+              echo 'Waiting for server to become healthy... attempt \$i'
+              sleep 3
+            done
+            echo 'HEALTH_CHECK_FAILED - Initiating Rollback...'
+            LATEST=\$(ls -t /var/www/cxvre/backups/*.db 2>/dev/null | head -n 1)
+            if [ -n \"\$LATEST\" ]; then
+              cp \"\$LATEST\" /var/www/cxvre/data/cxvre.db
+            fi
+            pm2 reload ecosystem.config.cjs --update-env
+            exit 1
+          "
+

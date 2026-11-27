@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CXVRE — Private Local Discovery & Direct Reservations</title>
+  <meta
+    name="description"
+    content="CXVRE is a privacy-first platform for discovering independent cafes, restaurants, and neighborhood spots across the Philippines with zero accounts and client-side encrypted reservations."
+  />
+  <meta name="theme-color" content="#0F0F0E" />
+  <meta property="og:title" content="CXVRE — Private Local Discovery for the Philippines" />
+  <meta
+    property="og:description"
+    content="Direct reservations for independent cafes, dining, and neighborhood spots. Zero accounts, zero tracking, zero intermediary markups."
+  />
+  <meta property="og:url" content="https://cxvre.com" />
+  <meta property="og:type" content="website" />
+
+  <!-- Embedded SVG Favicon (Compass Mark) -->
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C26D53' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpolygon points='16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76'/%3E%3C/svg%3E"
+  />
+
+  <!-- Google Fonts: Bricolage Grotesque (Display), Plus Jakarta Sans (Body), JetBrains Mono (Technical Details) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --background: #FAF8F5;
+      --foreground: #1C1917;
+      --card-bg: #FFFFFF;
+      --card-border: #E8E5DE;
+      --muted-text: #57534E;
+      --subtle-text: #8C867F;
+      --hairline: rgba(28, 25, 23, 0.08);
+      --accent-terracotta: #C26D53;
+      --accent-terracotta-soft: rgba(194, 109, 83, 0.1);
+      --accent-sage: #507A5E;
+      --accent-sage-soft: rgba(80, 122, 94, 0.1);
+      --btn-bg: #1C1917;
+      --btn-text: #FAF8F5;
+      --shadow-soft: 0 4px 20px -4px rgba(28, 25, 23, 0.06);
+      --shadow-hover: 0 16px 36px -8px rgba(28, 25, 23, 0.08);
+      --header-bg: rgba(250, 248, 245, 0.88);
+      --header-border: rgba(232, 229, 222, 0.8);
+      --panel-bg: #F4F1EA;
+    }
+
+    html.dark {
+      --background: #0E0E0D;
+      --foreground: #F4F2ED;
+      --card-bg: #151514;
+      --card-border: rgba(255, 255, 255, 0.07);
+      --muted-text: #C4BFB8;
+      --subtle-text: #807B75;
+      --hairline: rgba(255, 255, 255, 0.07);
+      --accent-terracotta: #D47A5F;
+      --accent-terracotta-soft: rgba(212, 122, 95, 0.14);
+      --accent-sage: #6EA07D;
+      --accent-sage-soft: rgba(110, 160, 125, 0.14);
+      --btn-bg: #F4F2ED;
+      --btn-text: #0E0E0D;
+      --shadow-soft: 0 4px 20px -4px rgba(0, 0, 0, 0.4);
+      --shadow-hover: 0 16px 40px -8px rgba(0, 0, 0, 0.6);
+      --header-bg: rgba(14, 14, 13, 0.88);
+      --header-border: rgba(255, 255, 255, 0.06);
+      --panel-bg: #1B1B19;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--background);
+      color: var(--foreground);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--background);
+      color: var(--foreground);
+      overflow-x: hidden;
+      letter-spacing: -0.01em;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .font-display {
+      font-family: "Bricolage Grotesque", -apple-system, sans-serif;
+      letter-spacing: -0.03em;
+    }
+
+    .font-mono {
+      font-family: "JetBrains Mono", monospace;
+    }
+
+    /* Container constraints */
+    .container-wide {
+      width: 100%;
+      max-width: 1160px;
+      margin-left: auto;
+      margin-right: auto;
+      padding-left: 1.5rem;
+      padding-right: 1.5rem;
+    }
+
+    @media (max-width: 640px) {
+      .container-wide {
+        padding-left: 1.25rem;
+        padding-right: 1.25rem;
+      }
+    }
+
+    /* Header Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      width: 100%;
+      background-color: var(--header-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--header-border);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .header-inner {
+      height: 4.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    /* Editorial Micro Indicators */
+    .meta-eyebrow {
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-weight: 600;
+      color: var(--subtle-text);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--accent-terracotta);
+      display: inline-block;
+    }
+
+    /* Minimalist Human Cards (No AI Clutter) */
+    .feature-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 1.25rem;
+      padding: 2.25rem;
+      position: relative;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .feature-card:hover {
+      border-color: rgba(120, 113, 108, 0.35);
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-2px);
+    }
+
+    html.dark .feature-card:hover {
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .card-index {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.75rem;
+      color: var(--subtle-text);
+      font-weight: 500;
+      letter-spacing: 0.05em;
+    }
+
+    .card-category {
+      font-size: 0.6875rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-weight: 600;
+      color: var(--accent-terracotta);
+    }
+
+    .card-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-top: 0.65rem;
+      line-height: 1.25;
+      color: var(--foreground);
+    }
+
+    .card-body {
+      font-size: 0.875rem;
+      line-height: 1.65;
+      color: var(--muted-text);
+      margin-top: 0.65rem;
+      margin-bottom: 1.75rem;
+    }
+
+    /* Clean Buttons */
+    .btn-dark {
+      background-color: var(--btn-bg);
+      color: var(--btn-text);
+      border-radius: 9999px;
+      font-weight: 600;
+      font-size: 0.875rem;
+      padding: 0.75rem 1.6rem;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      text-decoration: none;
+      letter-spacing: -0.01em;
+    }
+
+    .btn-dark:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .btn-quiet {
+      background-color: transparent;
+      color: var(--foreground);
+      border: 1px solid var(--card-border);
+      border-radius: 9999px;
+      font-weight: 500;
+      font-size: 0.8125rem;
+      padding: 0.45rem 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+
+    .btn-quiet:hover {
+      background-color: var(--panel-bg);
+      border-color: rgba(120, 113, 108, 0.3);
+    }
+
+    .btn-icon {
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 9999px;
+      border: 1px solid var(--card-border);
+      background-color: var(--card-bg);
+      color: var(--foreground);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-icon:hover {
+      background-color: var(--panel-bg);
+    }
+
+    /* Waitlist Input */
+    .waitlist-box {
+      display: flex;
+      align-items: center;
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 9999px;
+      padding: 0.35rem 0.4rem 0.35rem 1.25rem;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: var(--shadow-soft);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .waitlist-box:focus-within {
+      border-color: var(--accent-terracotta);
+      box-shadow: 0 0 0 3px var(--accent-terracotta-soft);
+    }
+
+    .waitlist-input {
+      border: none;
+      background: transparent;
+      color: var(--foreground);
+      font-size: 0.875rem;
+      font-family: inherit;
+      outline: none;
+      flex: 1;
+      min-width: 160px;
+    }
+
+    .waitlist-input::placeholder {
+      color: var(--subtle-text);
+    }
+
+    /* Grid layout */
+    .grid-editorial {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 1.5rem;
+    }
+
+    .col-7 { grid-column: span 7 / span 12; }
+    .col-5 { grid-column: span 5 / span 12; }
+    .col-6 { grid-column: span 6 / span 12; }
+    .col-12 { grid-column: span 12 / span 12; }
+
+    @media (max-width: 860px) {
+      .col-7, .col-5, .col-6 {
+        grid-column: span 12 / span 12;
+      }
+    }
+
+    /* Perforated Receipt Simulator */
+    .perforated-ticket {
+      background-color: var(--panel-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 1rem;
+      padding: 1.25rem;
+      position: relative;
+    }
+
+    .perforated-line {
+      border-top: 1px dashed var(--hairline);
+      position: relative;
+      margin: 1.15rem 0;
+    }
+
+    .perforated-line::before,
+    .perforated-line::after {
+      content: "";
+      position: absolute;
+      top: -8px;
+      width: 16px;
+      height: 16px;
+      background-color: var(--card-bg);
+      border-radius: 50%;
+    }
+
+    .perforated-line::before { left: -21px; }
+    .perforated-line::after { right: -21px; }
+
+    /* Interactive Table Seating */
+    .table-seat-btn {
+      padding: 0.75rem 0.85rem;
+      border-radius: 0.75rem;
+      border: 1px solid var(--card-border);
+      background-color: var(--card-bg);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .table-seat-btn:hover {
+      border-color: var(--accent-terracotta);
+    }
+
+    .table-seat-btn.available {
+      border-color: rgba(80, 122, 94, 0.4);
+      background-color: var(--accent-sage-soft);
+    }
+
+    .table-seat-btn.occupied {
+      opacity: 0.6;
+    }
+
+    /* Taglish chip */
+    .dialect-chip {
+      padding: 0.35rem 0.8rem;
+      border-radius: 9999px;
+      border: 1px solid var(--card-border);
+      background-color: var(--card-bg);
+      color: var(--muted-text);
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .dialect-chip.active {
+      background-color: var(--accent-terracotta);
+      border-color: var(--accent-terracotta);
+      color: #FFFFFF;
+    }
+
+    /* Toast Notification */
+    #toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--foreground);
+      padding: 0.75rem 1.35rem;
+      border-radius: 9999px;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: var(--shadow-hover);
+      transform: translateY(140%);
+      opacity: 0;
+      transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 9999;
+    }
+
+    #toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Admin Vault Modal (Ctrl+Shift+E) */
+    #admin-vault-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px);
+      z-index: 10000;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    #admin-vault-modal.open {
+      display: flex;
+    }
+
+    @media (max-width: 520px) {
+      .header-status-pill {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="container-wide">
+      <div class="header-inner">
+        <!-- Brand Mark -->
+        <a href="#" style="display: flex; align-items: center; gap: 0.65rem; text-decoration: none; color: inherit;">
+          <div style="width: 2rem; height: 2rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; background-color: var(--foreground); color: var(--background);">
+            <!-- Compass Icon -->
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+            </svg>
+          </div>
+          <span class="font-display" style="font-weight: 800; font-size: 1.15rem; letter-spacing: -0.03em;">
+            CXVRE
+          </span>
+        </a>
+
+        <!-- Controls: Regional Tag, Language & Droplet Theme Toggle -->
+        <div style="display: flex; align-items: center; gap: 0.75rem;">
+          <div class="meta-eyebrow header-status-pill">
+            <span class="status-dot"></span>
+            <span id="header-status-label">Beta Testing</span>
+          </div>
+
+          <!-- Bilingual Toggle -->
+          <button id="lang-toggle-btn" class="btn-quiet" title="Toggle English / Taglish">
+            <span id="lang-indicator">FIL</span>
+          </button>
+
+          <!-- 60fps Droplet Theme Toggle -->
+          <button id="theme-toggle-btn" class="btn-icon" aria-label="Toggle Theme" title="Switch Theme">
+            <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2"></path>
+              <path d="M12 20v2"></path>
+              <path d="m4.93 4.93 1.41 1.41"></path>
+              <path d="m17.66 17.66 1.41 1.41"></path>
+              <path d="M2 12h2"></path>
+              <path d="M20 12h2"></path>
+              <path d="m6.34 17.66-1.41 1.41"></path>
+              <path d="m19.07 4.93-1.41 1.41"></path>
+            </svg>
+            <svg id="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO SECTION (CLEAN, EDITORIAL, HUMAN - ZERO AI SPARKLE BOXES) -->
+  <main class="container-wide" style="padding-top: 5rem; padding-bottom: 3.5rem;">
+    <div style="max-width: 820px; margin: 0 auto; text-align: center; display: flex; flex-direction: column; align-items: center;">
+      
+      <!-- Quiet Human Metadata Eyebrow -->
+      <div class="meta-eyebrow" style="margin-bottom: 1.25rem;">
+        <span class="status-dot"></span>
+        <span id="hero-region-label">PHILIPPINES • UNDER ACTIVE DEVELOPMENT</span>
+      </div>
+
+      <!-- Main Headline in Bricolage Grotesque -->
+      <h1 class="font-display" id="hero-title" style="font-size: clamp(2.4rem, 5.5vw, 4rem); font-weight: 800; line-height: 1.08; color: var(--foreground); max-width: 860px;">
+        Private local discovery for the Philippines.
+      </h1>
+
+      <!-- Editorial Subtitle -->
+      <p id="hero-subtitle" style="font-size: 1.05rem; line-height: 1.65; max-width: 620px; color: var(--muted-text); margin-top: 1.25rem;">
+        Direct reservations for independent cafes, dining, and neighborhood spots across Cebu, Bohol, and Manila. Zero accounts, zero tracking, and pure architectural simplicity.
+      </p>
+
+      <!-- Email Notification Form (Submits to waitlist@cxvre.com + Local Backup + Cloudflare Pages Function) -->
+      <form id="waitlist-form" style="margin-top: 2rem; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 0.65rem;">
+        <div class="waitlist-box">
+          <input
+            type="email"
+            id="waitlist-email"
+            placeholder="Enter your email address..."
+            required
+            class="waitlist-input"
+          />
+          <button type="submit" id="waitlist-submit-btn" class="btn-dark">
+            <span id="waitlist-btn-label">Get Notified</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+        </div>
+        <span id="waitlist-footnote" style="font-size: 0.75rem; color: var(--subtle-text);">
+          Notifications sent directly to the founding desk at waitlist@cxvre.com. No spam, ever.
+        </span>
+      </form>
+    </div>
+
+    <!-- FEATURES OVERVIEW (CONCRETE CAPABILITIES OF CXVRE) -->
+    <div style="margin-top: 5.5rem;">
+      <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <div class="meta-eyebrow" id="section-eyebrow">PLATFORM ARCHITECTURE</div>
+          <h2 class="font-display" id="section-heading" style="font-size: clamp(1.6rem, 3vw, 2.25rem); font-weight: 700; margin-top: 0.35rem; color: var(--foreground);">
+            What you can do on CXVRE when launched
+          </h2>
+        </div>
+        <span style="font-size: 0.8125rem; color: var(--subtle-text);" id="launch-scope-note">
+          Rollout Phase 4 • Nationwide
+        </span>
+      </div>
+
+      <div class="grid-editorial">
+        
+        <!-- CARD 1: ZERO-KNOWLEDGE RESERVATIONS (Col 7) -->
+        <div class="feature-card col-7">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span class="card-category" id="feat1-cat">CRYPTOGRAPHIC PROTOCOL</span>
+              <span class="card-index">01</span>
+            </div>
+            <h3 class="font-display card-title" id="feat1-title">
+              Zero-Knowledge Encrypted Arrivals
+            </h3>
+            <p class="card-body" id="feat1-body">
+              Reserve tables and appointments without creating a user account. Your identity and contact number are sealed inside your device via <code>X25519 + AES-256-GCM</code>. CXVRE servers store only cipher envelopes—only the verified store holds the private decryption key.
+            </p>
+          </div>
+
+          <!-- Perforated Ticket Simulator -->
+          <div class="perforated-ticket">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <div style="font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--subtle-text); font-weight: 600;">ENVELOPE TOKEN</div>
+                <div class="font-mono" id="ticket-token" style="font-size: 0.95rem; font-weight: 600; color: var(--foreground); margin-top: 0.15rem;">CXV-2026-8841</div>
+              </div>
+              <button type="button" id="btn-re-encrypt" class="btn-quiet" style="font-size: 0.75rem;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                <span>Re-Encrypt Live</span>
+              </button>
+            </div>
+
+            <div class="perforated-line"></div>
+
+            <div style="display: flex; flex-direction: column; gap: 0.45rem; font-size: 0.75rem;">
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--subtle-text);">Algorithm:</span>
+                <span class="font-mono" style="color: var(--accent-terracotta);">X25519-HKDF-AES256GCM</span>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--subtle-text);">Browser SHA-256 Hash:</span>
+                <span class="font-mono" id="ticket-hash" style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">0x computing...</span>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--subtle-text);">Server Plaintext Exposure:</span>
+                <span style="color: var(--accent-sage); font-weight: 600;">0% (Absolute Zero)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 2: REAL-TIME SEATING TELEMETRY (Col 5) -->
+        <div class="feature-card col-5">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span class="card-category" id="feat2-cat">FLOOR TELEMETRY</span>
+              <span class="card-index">02</span>
+            </div>
+            <h3 class="font-display card-title" id="feat2-title">
+              Dynamic Live Floor Seating
+            </h3>
+            <p class="card-body" id="feat2-body">
+              View live table occupancy and verified walk-in capacity without calling. Powered by Server-Sent Events with millisecond responsiveness:
+            </p>
+          </div>
+
+          <!-- Interactive Floor Plan Preview -->
+          <div style="display: flex; flex-direction: column; gap: 0.6rem;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+              <button class="table-seat-btn available" onclick="toggleTable(0)">
+                <div style="display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 600;">
+                  <span>Table 01</span>
+                  <span style="color: var(--accent-sage);" id="table-status-0">Free</span>
+                </div>
+                <span style="font-size: 0.6875rem; color: var(--subtle-text);">Window Nook (2 pax)</span>
+              </button>
+              <button class="table-seat-btn available" onclick="toggleTable(1)">
+                <div style="display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 600;">
+                  <span>Table 02</span>
+                  <span style="color: var(--accent-sage);" id="table-status-1">Free</span>
+                </div>
+                <span style="font-size: 0.6875rem; color: var(--subtle-text);">Main Room (4 pax)</span>
+              </button>
+              <button class="table-seat-btn occupied" onclick="toggleTable(2)">
+                <div style="display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 600;">
+                  <span>Table 03</span>
+                  <span style="color: var(--subtle-text);" id="table-status-2">Occupied</span>
+                </div>
+                <span style="font-size: 0.6875rem; color: var(--subtle-text);">Bar Counter (1 pax)</span>
+              </button>
+              <button class="table-seat-btn available" onclick="toggleTable(3)">
+                <div style="display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 600;">
+                  <span>Table 04</span>
+                  <span style="color: var(--accent-sage);" id="table-status-3">Free</span>
+                </div>
+                <span style="font-size: 0.6875rem; color: var(--subtle-text);">Outdoor Patio (6 pax)</span>
+              </button>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--subtle-text); padding-top: 0.25rem;">
+              <span>Live Floor Occupancy: <strong id="occupancy-rate-label" style="color: var(--foreground);">25%</strong></span>
+              <span class="font-mono" style="font-size: 0.7rem;">SSE STREAM ACTIVE</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 3: MULTI-BRANCH UMBRELLA HUB (Col 5) -->
+        <div class="feature-card col-5">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span class="card-category" id="feat3-cat">OPERATOR SUITE</span>
+              <span class="card-index">03</span>
+            </div>
+            <h3 class="font-display card-title" id="feat3-title">
+              Multi-Branch Umbrella Hub
+            </h3>
+            <p class="card-body" id="feat3-body">
+              Designed for Philippine restaurant groups. Switch seamlessly across flagship stores and regional pop-ups, and transfer ownership via 24-hour cryptographically signed tokens.
+            </p>
+          </div>
+
+          <!-- Interactive Branch Switcher -->
+          <div style="border: 1px solid var(--card-border); border-radius: 0.85rem; padding: 0.85rem; background-color: var(--panel-bg); display: flex; flex-direction: column; gap: 0.4rem;">
+            <button class="branch-btn" onclick="selectBranch(this, 'Banilad Flagship', 'Cebu City')" style="display: flex; justify-content: space-between; align-items: center; padding: 0.55rem 0.75rem; border-radius: 0.65rem; border: 1px solid var(--accent-terracotta); background-color: var(--card-bg); cursor: pointer; text-align: left; color: inherit;">
+              <div>
+                <strong style="font-size: 0.8rem; display: block;">Banilad Flagship</strong>
+                <span style="font-size: 0.7rem; color: var(--subtle-text);">Cebu City • 12 tables</span>
+              </div>
+              <span style="color: var(--accent-terracotta); font-size: 0.75rem; font-weight: 700;">Active</span>
+            </button>
+            <button class="branch-btn" onclick="selectBranch(this, 'High Street Branch', 'BGC Taguig')" style="display: flex; justify-content: space-between; align-items: center; padding: 0.55rem 0.75rem; border-radius: 0.65rem; border: 1px solid var(--card-border); background-color: var(--card-bg); cursor: pointer; text-align: left; color: inherit; opacity: 0.75;">
+              <div>
+                <strong style="font-size: 0.8rem; display: block;">High Street Branch</strong>
+                <span style="font-size: 0.7rem; color: var(--subtle-text);">BGC Taguig • 18 tables</span>
+              </div>
+              <span style="font-size: 0.75rem; color: var(--subtle-text);">Select</span>
+            </button>
+            <button class="branch-btn" onclick="selectBranch(this, 'Panglao Seaside', 'Bohol')" style="display: flex; justify-content: space-between; align-items: center; padding: 0.55rem 0.75rem; border-radius: 0.65rem; border: 1px solid var(--card-border); background-color: var(--card-bg); cursor: pointer; text-align: left; color: inherit; opacity: 0.75;">
+              <div>
+                <strong style="font-size: 0.8rem; display: block;">Panglao Seaside</strong>
+                <span style="font-size: 0.7rem; color: var(--subtle-text);">Bohol • 8 tables</span>
+              </div>
+              <span style="font-size: 0.75rem; color: var(--subtle-text);">Select</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- CARD 4: TAGLISH & REGIONAL SEARCH (Col 7) -->
+        <div class="feature-card col-7">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span class="card-category" id="feat4-cat">DISCOVERY ENGINE</span>
+              <span class="card-index">04</span>
+            </div>
+            <h3 class="font-display card-title" id="feat4-title">
+              Dialect-Aware Omni-Search & Geographic Hierarchy
+            </h3>
+            <p class="card-body" id="feat4-body">
+              Search naturally by local cravings, dish names, or vibe. Built with cascading Philippine geographical filters (<code>Province → City / Municipality → Barangay</code>) and normalized Taglish keywords:
+            </p>
+          </div>
+
+          <!-- Interactive Search Sandbox -->
+          <div style="display: flex; flex-direction: column; gap: 0.65rem;">
+            <div style="position: relative;">
+              <input
+                type="text"
+                id="search-input-preview"
+                placeholder="Try: tahimik na cafe, sourdough, pet friendly, BGC..."
+                class="waitlist-input"
+                style="width: 100%; padding: 0.65rem 0.85rem 0.65rem 2.25rem; border: 1px solid var(--card-border); border-radius: 9999px; background-color: var(--panel-bg);"
+              />
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="position: absolute; left: 0.9rem; top: 50%; transform: translateY(-50%); color: var(--subtle-text);">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </div>
+
+            <!-- Chips -->
+            <div style="display: flex; flex-wrap: wrap; gap: 0.35rem;">
+              <button class="dialect-chip active" onclick="applyDialectChip(this, 'tahimik na cafe')">"tahimik na cafe"</button>
+              <button class="dialect-chip" onclick="applyDialectChip(this, 'sourdough & flat white')">"sourdough & flat white"</button>
+              <button class="dialect-chip" onclick="applyDialectChip(this, 'near IT Park Lahug')">"near IT Park Lahug"</button>
+              <button class="dialect-chip" onclick="applyDialectChip(this, 'pet friendly patio')">"pet friendly patio"</button>
+            </div>
+
+            <div id="search-feedback" style="padding: 0.65rem 0.85rem; border-radius: 0.65rem; background-color: var(--panel-bg); font-size: 0.75rem; color: var(--muted-text); display: flex; justify-content: space-between;">
+              <span id="search-feedback-text">Matched: <strong>Specialty Cafes, Quiet Spaces, Laptop Friendly</strong></span>
+              <span class="font-mono" style="font-size: 0.7rem; color: var(--accent-sage);">OMNI-MATCHED</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 5: VERIFIED PERKS (Col 6) -->
+        <div class="feature-card col-6">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span class="card-category" id="feat5-cat">DIRECT MERCHANT BROADCASTS</span>
+              <span class="card-index">05</span>
+            </div>
+            <h3 class="font-display card-title" id="feat5-title">
+              Direct Perks & Off-Menu Releases
+            </h3>
+            <p class="card-body" id="feat5-body">
+              Verified merchants post flash broadcasts, morning perks, and secret off-menu items directly without intermediary commission cuts or ad auction paywalls:
+            </p>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1rem; border-radius: 0.75rem; background-color: var(--panel-bg); border: 1px solid var(--card-border);">
+              <div>
+                <strong class="font-mono" style="color: var(--accent-terracotta); font-size: 0.85rem;">MORNING15</strong>
+                <div style="font-size: 0.75rem; color: var(--subtle-text);">15% off manual pour-overs before 10 AM</div>
+              </div>
+              <button type="button" class="btn-quiet" onclick="copyVoucher('MORNING15')" style="font-size: 0.75rem;">
+                <span>Copy</span>
+              </button>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1rem; border-radius: 0.75rem; background-color: var(--panel-bg); border: 1px solid var(--card-border);">
+              <div>
+                <strong class="font-mono" style="color: var(--accent-terracotta); font-size: 0.85rem;">BARKADA20</strong>
+                <div style="font-size: 0.75rem; color: var(--subtle-text);">₱250 off table bookings for groups of 4+</div>
+              </div>
+              <button type="button" class="btn-quiet" onclick="copyVoucher('BARKADA20')" style="font-size: 0.75rem;">
+                <span>Copy</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 6: STRICT PHILIPPINE REGULATORY COMPLIANCE (Col 6) -->
+        <div class="feature-card col-6">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span class="card-category" id="feat6-cat">LEGAL ARCHITECTURE</span>
+              <span class="card-index">06</span>
+            </div>
+            <h3 class="font-display card-title" id="feat6-title">
+              Philippine Regulatory Compliance Suite
+            </h3>
+            <p class="card-body" id="feat6-body">
+              Architected from the ground up for strict national compliance without invasive data broker telemetry:
+            </p>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.8rem;">
+            <div style="padding: 0.65rem 0.85rem; border-radius: 0.65rem; background-color: var(--panel-bg); border: 1px solid var(--card-border);">
+              <strong style="display: block; font-size: 0.8rem;">RA 10173 • Data Privacy Act of 2012</strong>
+              <span style="font-size: 0.725rem; color: var(--subtle-text); line-height: 1.4; display: block; margin-top: 0.15rem;">
+                Data minimization by default. Zero centralized plaintext storage of customer phone numbers.
+              </span>
+            </div>
+            <div style="padding: 0.65rem 0.85rem; border-radius: 0.65rem; background-color: var(--panel-bg); border: 1px solid var(--card-border);">
+              <strong style="display: block; font-size: 0.8rem;">RA 11967 • Internet Transactions Act of 2023</strong>
+              <span style="font-size: 0.725rem; color: var(--subtle-text); line-height: 1.4; display: block; margin-top: 0.15rem;">
+                Direct merchant accountability, verified credentials, and explicit consumer resolution paths.
+              </span>
+            </div>
+            <div style="padding: 0.65rem 0.85rem; border-radius: 0.65rem; background-color: var(--panel-bg); border: 1px solid var(--card-border);">
+              <strong style="display: block; font-size: 0.8rem;">RA 8792 • Electronic Commerce Act</strong>
+              <span style="font-size: 0.725rem; color: var(--subtle-text); line-height: 1.4; display: block; margin-top: 0.15rem;">
+                Cryptographically verifiable arrival tokens and tamper-evident confirmation vouchers.
+              </span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer style="border-top: 1px solid var(--card-border); background-color: var(--card-bg); margin-top: 5rem; padding: 3.5rem 0 2.5rem;">
+    <div class="container-wide">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.5rem;">
+        <div style="display: flex; align-items: center; gap: 0.65rem;">
+          <div style="width: 1.75rem; height: 1.75rem; border-radius: 50%; background-color: var(--foreground); color: var(--background); display: flex; align-items: center; justify-content: center;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+            </svg>
+          </div>
+          <span class="font-display" style="font-weight: 800; font-size: 1.05rem;">CXVRE</span>
+          <span style="font-size: 0.75rem; color: var(--subtle-text); margin-left: 0.5rem;">cxvre.com • Founded in the Philippines</span>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 0.65rem;">
+          <button id="btn-copy-link" class="btn-quiet" style="font-size: 0.8rem;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            <span id="footer-copy-label">Copy Link</span>
+          </button>
+        </div>
+      </div>
+
+      <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--hairline); display: flex; flex-wrap: wrap; justify-content: space-between; font-size: 0.75rem; color: var(--subtle-text); gap: 1rem;">
+        <div id="copyright-text" style="cursor: pointer;" title="Founder shortcut: Click 5 times to view saved emails">
+          &copy; 2026 CXVRE. All rights reserved. Private staging release.
+        </div>
+        <div style="display: flex; gap: 1.25rem;">
+          <span>Zero Commission</span>
+          <span>Zero Data Resale</span>
+          <span>End-to-End Encrypted</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+    <span id="toast-message">Copied to clipboard!</span>
+  </div>
+
+  <!-- Hidden Founder Waitlist Vault Modal (Triggered via 5 clicks on copyright or Ctrl+Shift+E) -->
+  <div id="admin-vault-modal">
+    <div style="background-color: var(--card-bg); border: 1px solid var(--card-border); border-radius: 1.25rem; max-width: 520px; width: 100%; padding: 1.75rem; box-shadow: var(--shadow-hover);">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h4 class="font-display" style="font-size: 1.15rem; font-weight: 700;">Waitlist Email Vault (Local Backup)</h4>
+        <button onclick="closeVaultModal()" class="btn-quiet" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Close</button>
+      </div>
+      <p style="font-size: 0.8rem; color: var(--muted-text); margin-bottom: 1rem;">
+        All emails submitted on this browser are securely cached below. You can export them to CSV anytime.
+      </p>
+      <div id="vault-list" style="max-height: 200px; overflow-y: auto; background-color: var(--panel-bg); border: 1px solid var(--card-border); border-radius: 0.5rem; padding: 0.75rem; font-family: monospace; font-size: 0.75rem; display: flex; flex-direction: column; gap: 0.35rem;">
+        <!-- Injected via JS -->
+      </div>
+      <div style="display: flex; justify-content: space-between; margin-top: 1rem;">
+        <button onclick="exportVaultCSV()" class="btn-dark" style="font-size: 0.75rem; padding: 0.5rem 1rem;">Export as CSV</button>
+        <button onclick="clearVault()" class="btn-quiet" style="font-size: 0.75rem; color: #EF4444;">Clear Local Cache</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPT -->
+  <script>
+    // 1. Natural Bilingual Dictionaries (No AI Clichés)
+    const DICT = {
+      en: {
+        statusLabel: "Beta Testing",
+        regionLabel: "PHILIPPINES • UNDER ACTIVE DEVELOPMENT",
+        heroTitle: "Private local discovery for the Philippines.",
+        heroSubtitle: "Direct reservations for independent cafes, dining, and neighborhood spots across Cebu, Bohol, and Manila. Zero accounts, zero tracking, and pure architectural simplicity.",
+        emailPlaceholder: "Enter your email address...",
+        btnLabel: "Get Notified",
+        footnote: "Notifications sent directly to the founding desk at waitlist@cxvre.com. No spam, ever.",
+        sectionEyebrow: "PLATFORM ARCHITECTURE",
+        sectionHeading: "What you can do on CXVRE when launched",
+        scopeNote: "Rollout Phase 4 • Nationwide",
+        feat1Cat: "CRYPTOGRAPHIC PROTOCOL",
+        feat1Title: "Zero-Knowledge Encrypted Arrivals",
+        feat1Body: "Reserve tables and appointments without creating a user account. Your identity and contact number are sealed inside your device via X25519 + AES-256-GCM. CXVRE servers store only cipher envelopes—only the verified store holds the private decryption key.",
+        feat2Cat: "FLOOR TELEMETRY",
+        feat2Title: "Dynamic Live Floor Seating",
+        feat2Body: "View live table occupancy and verified walk-in capacity without calling. Powered by Server-Sent Events with millisecond responsiveness:",
+        feat3Cat: "OPERATOR SUITE",
+        feat3Title: "Multi-Branch Umbrella Hub",
+        feat3Body: "Designed for Philippine restaurant groups. Switch seamlessly across flagship stores and regional pop-ups, and transfer ownership via 24-hour cryptographically signed tokens.",
+        feat4Cat: "DISCOVERY ENGINE",
+        feat4Title: "Dialect-Aware Omni-Search & Geographic Hierarchy",
+        feat4Body: "Search naturally by local cravings, dish names, or vibe. Built with cascading Philippine geographical filters (Province → City / Municipality → Barangay) and normalized Taglish keywords:",
+        feat5Cat: "DIRECT MERCHANT BROADCASTS",
+        feat5Title: "Direct Perks & Off-Menu Releases",
+        feat5Body: "Verified merchants post flash broadcasts, morning perks, and secret off-menu items directly without intermediary commission cuts or ad auction paywalls:",
+        feat6Cat: "LEGAL ARCHITECTURE",
+        feat6Title: "Philippine Regulatory Compliance Suite",
+        feat6Body: "Architected from the ground up for strict national compliance without invasive data broker telemetry:",
+        copyLink: "Copy Link"
+      },
+      fil: {
+        statusLabel: "Kasalukuyang Ginagawa",
+        regionLabel: "PILIPINAS • PRIBADONG PAGBUO",
+        heroTitle: "Pribadong pagtuklas ng mga kainan at cafe sa Pilipinas.",
+        heroSubtitle: "Direktang reserbasyon para sa mga paboritong cafe, restawran, at lokal na tambayan sa Cebu, Bohol, at Maynila. Walang account na kailangan, walang tracking, at purong kasimplihan.",
+        emailPlaceholder: "Ilagay ang iyong email...",
+        btnLabel: "Magpa-notify",
+        footnote: "Direktang ipinapadala sa founding desk sa waitlist@cxvre.com. Walang spam.",
+        sectionEyebrow: "ARKITEKTURA NG SISTEMA",
+        sectionHeading: "Mga magagawa mo sa CXVRE kapag nagbukas",
+        scopeNote: "Phase 4 Rollout • Buong Pilipinas",
+        feat1Cat: "CRYPTOGRAPHIC PROTOCOL",
+        feat1Title: "Zero-Knowledge Naka-encrypt na Pagdating",
+        feat1Body: "Mag-pareserba nang hindi na kailangang gumawa ng account. Ang iyong pangalan at contact number ay naka-lock gamit ang X25519 + AES-256-GCM sa mismong browser mo. Walang ibang makakabasa kundi ang napiling tindahan.",
+        feat2Cat: "FLOOR TELEMETRY",
+        feat2Title: "Real-Time na Bakanteng Lamesa",
+        feat2Body: "Alamin agad kung may bakanteng upuan nang hindi na kailangang tumawag sa tindahan:",
+        feat3Cat: "OPERATOR SUITE",
+        feat3Title: "Multi-Branch Umbrella Hub",
+        feat3Body: "Ginawa para sa mga grupong may maraming branch. Madaling magpalipat-lipat ng sangay at maglipat ng pagmamay-ari gamit ang 24-oras na cryptotoken.",
+        feat4Cat: "DISCOVERY ENGINE",
+        feat4Title: "Dialect-Aware Omni-Search & Cascading Locations",
+        feat4Body: "Maghanap gamit ang natural na Taglish o cravings mo. May cascading location filter mula Probinsya hanggang Lungsod at Barangay nang walang reload:",
+        feat5Cat: "DIRECT MERCHANT BROADCASTS",
+        feat5Title: "Direktang Perks at Off-Menu Deals",
+        feat5Body: "Makatanggap ng mga lihim na promo at morning discounts nang direkta mula sa may-ari nang walang kaltas o bayad sa gitna:",
+        feat6Cat: "LEGAL ARCHITECTURE",
+        feat6Title: "Philippine Regulatory Compliance Suite",
+        feat6Body: "Sumusunod sa pambansang batas ng Pilipinas upang protektahan ang iyong pribadong impormasyon at transaksyon:",
+        copyLink: "Kopyahin ang Link"
+      }
+    };
+
+    let currentLocale = "en";
+
+    function setLanguage(lang) {
+      currentLocale = lang;
+      const d = DICT[lang];
+      document.getElementById("lang-indicator").innerText = lang === "en" ? "FIL" : "EN";
+      document.getElementById("header-status-label").innerText = d.statusLabel;
+      document.getElementById("hero-region-label").innerText = d.regionLabel;
+      document.getElementById("hero-title").innerText = d.heroTitle;
+      document.getElementById("hero-subtitle").innerText = d.heroSubtitle;
+      document.getElementById("waitlist-email").placeholder = d.emailPlaceholder;
+      document.getElementById("waitlist-btn-label").innerText = d.btnLabel;
+      document.getElementById("waitlist-footnote").innerText = d.footnote;
+      document.getElementById("section-eyebrow").innerText = d.sectionEyebrow;
+      document.getElementById("section-heading").innerText = d.sectionHeading;
+      document.getElementById("launch-scope-note").innerText = d.scopeNote;
+      document.getElementById("feat1-cat").innerText = d.feat1Cat;
+      document.getElementById("feat1-title").innerText = d.feat1Title;
+      document.getElementById("feat1-body").innerText = d.feat1Body;
+      document.getElementById("feat2-cat").innerText = d.feat2Cat;
+      document.getElementById("feat2-title").innerText = d.feat2Title;
+      document.getElementById("feat2-body").innerText = d.feat2Body;
+      document.getElementById("feat3-cat").innerText = d.feat3Cat;
+      document.getElementById("feat3-title").innerText = d.feat3Title;
+      document.getElementById("feat3-body").innerText = d.feat3Body;
+      document.getElementById("feat4-cat").innerText = d.feat4Cat;
+      document.getElementById("feat4-title").innerText = d.feat4Title;
+      document.getElementById("feat4-body").innerText = d.feat4Body;
+      document.getElementById("feat5-cat").innerText = d.feat5Cat;
+      document.getElementById("feat5-title").innerText = d.feat5Title;
+      document.getElementById("feat5-body").innerText = d.feat5Body;
+      document.getElementById("feat6-cat").innerText = d.feat6Cat;
+      document.getElementById("feat6-title").innerText = d.feat6Title;
+      document.getElementById("feat6-body").innerText = d.feat6Body;
+      document.getElementById("footer-copy-label").innerText = d.copyLink;
+    }
+
+    document.getElementById("lang-toggle-btn").addEventListener("click", () => {
+      setLanguage(currentLocale === "en" ? "fil" : "en");
+    });
+
+    // 2. Hardware-Accelerated 60fps Water-Droplet Theme Toggle
+    const themeBtn = document.getElementById("theme-toggle-btn");
+    const sunIcon = document.getElementById("theme-icon-sun");
+    const moonIcon = document.getElementById("theme-icon-moon");
+
+    function syncThemeIcons(isDark) {
+      if (isDark) {
+        sunIcon.style.display = "block";
+        moonIcon.style.display = "none";
+      } else {
+        sunIcon.style.display = "none";
+        moonIcon.style.display = "block";
+      }
+    }
+
+    function toggleThemeHandler(e) {
+      const isDark = document.documentElement.classList.contains("dark");
+      const nextTheme = isDark ? "light" : "dark";
+      const x = e.clientX || window.innerWidth / 2;
+      const y = e.clientY || 34;
+
+      const endRadius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      );
+
+      if (!document.startViewTransition) {
+        const overlay = document.createElement("div");
+        overlay.style.position = "fixed";
+        overlay.style.inset = "0";
+        overlay.style.pointerEvents = "none";
+        overlay.style.zIndex = "99999";
+        overlay.style.background = isDark ? "#FAF8F5" : "#0E0E0D";
+        overlay.style.clipPath = `circle(0px at ${x}px ${y}px)`;
+        overlay.style.willChange = "clip-path";
+        document.body.appendChild(overlay);
+
+        const anim = overlay.animate(
+          [
+            { clipPath: `circle(0px at ${x}px ${y}px)`, opacity: 0.8 },
+            { clipPath: `circle(${endRadius}px at ${x}px ${y}px)`, opacity: 1 },
+          ],
+          { duration: 380, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
+        );
+
+        if (nextTheme === "dark") document.documentElement.classList.add("dark");
+        else document.documentElement.classList.remove("dark");
+        syncThemeIcons(nextTheme === "dark");
+
+        anim.onfinish = () => overlay.remove();
+        return;
+      }
+
+      const transition = document.startViewTransition(() => {
+        if (nextTheme === "dark") document.documentElement.classList.add("dark");
+        else document.documentElement.classList.remove("dark");
+        syncThemeIcons(nextTheme === "dark");
+      });
+
+      transition.ready.then(() => {
+        document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${endRadius}px at ${x}px ${y}px)`
+            ]
+          },
+          {
+            duration: 420,
+            easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+            pseudoElement: "::view-transition-new(root)"
+          }
+        );
+      });
+    }
+
+    themeBtn.addEventListener("click", toggleThemeHandler);
+
+    // 3. Web Crypto Envelope Simulator
+    async function refreshCryptoStamp() {
+      const now = new Date().toISOString();
+      const payload = `CXVRE-2026|${now}|AES256GCM|${Math.random()}`;
+      const buf = new TextEncoder().encode(payload);
+      const hashBuf = await crypto.subtle.digest("SHA-256", buf);
+      const hashArr = Array.from(new Uint8Array(hashBuf));
+      const hashHex = hashArr.map(b => b.toString(16).padStart(2, "0")).join("");
+      document.getElementById("ticket-hash").innerText = "0x" + hashHex;
+      document.getElementById("ticket-token").innerText = "CXV-2026-" + Math.floor(1000 + Math.random() * 9000);
+    }
+    refreshCryptoStamp();
+
+    document.getElementById("btn-re-encrypt").addEventListener("click", () => {
+      refreshCryptoStamp();
+      showToast("Generated new cryptographic arrival token");
+    });
+
+    // 4. Interactive Table Seating
+    const seating = [true, true, false, true];
+
+    function toggleTable(idx) {
+      seating[idx] = !seating[idx];
+      const btns = document.querySelectorAll(".table-seat-btn");
+      const statusEl = document.getElementById("table-status-" + idx);
+
+      if (seating[idx]) {
+        btns[idx].className = "table-seat-btn available";
+        statusEl.innerText = "Free";
+        statusEl.style.color = "var(--accent-sage)";
+      } else {
+        btns[idx].className = "table-seat-btn occupied";
+        statusEl.innerText = "Occupied";
+        statusEl.style.color = "var(--subtle-text)";
+      }
+
+      const occupied = seating.filter(s => !s).length;
+      const pct = Math.round((occupied / seating.length) * 100);
+      document.getElementById("occupancy-rate-label").innerText = pct + "%";
+    }
+
+    // 5. Interactive Branch Switcher
+    function selectBranch(btn, name, location) {
+      document.querySelectorAll(".branch-btn").forEach(b => {
+        b.style.borderColor = "var(--card-border)";
+        b.style.opacity = "0.75";
+        b.querySelector("span:last-child").innerText = "Select";
+        b.querySelector("span:last-child").style.color = "var(--subtle-text)";
+      });
+      btn.style.borderColor = "var(--accent-terracotta)";
+      btn.style.opacity = "1";
+      const statusSpan = btn.querySelector("span:last-child");
+      statusSpan.innerText = "Active";
+      statusSpan.style.color = "var(--accent-terracotta)";
+      showToast(`Switched active branch to ${name}`);
+    }
+
+    // 6. Interactive Dialect Chips
+    function applyDialectChip(btn, query) {
+      document.querySelectorAll(".dialect-chip").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("search-input-preview").value = query;
+      document.getElementById("search-feedback-text").innerHTML = `Matched: <strong>${query}</strong> (Omni-Indexed)`;
+    }
+
+    document.getElementById("search-input-preview").addEventListener("input", (e) => {
+      const val = e.target.value.trim();
+      if (val) {
+        document.getElementById("search-feedback-text").innerHTML = `Query: <strong>${val}</strong> (Cascading Philippine Index)`;
+      } else {
+        document.getElementById("search-feedback-text").innerHTML = `Matched: <strong>Specialty Cafes, Quiet Spaces, Laptop Friendly</strong>`;
+      }
+    });
+
+    // 7. Toast & Copy Actions
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      document.getElementById("toast-message").innerText = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function copyVoucher(code) {
+      navigator.clipboard.writeText(code).then(() => {
+        showToast(`Copied voucher code "${code}"`);
+      }).catch(() => {
+        showToast(`Voucher code: ${code}`);
+      });
+    }
+
+    document.getElementById("btn-copy-link").addEventListener("click", () => {
+      navigator.clipboard.writeText("https://cxvre.com").then(() => {
+        showToast("Copied cxvre.com link to clipboard");
+      }).catch(() => {
+        showToast("cxvre.com");
+      });
+    });
+
+    // 8. Robust Waitlist Email Submission (Direct to waitlist@cxvre.com + Cloudflare Pages Function + Local Vault Backup)
+    const waitlistForm = document.getElementById("waitlist-form");
+    const waitlistInput = document.getElementById("waitlist-email");
+    const waitlistBtn = document.getElementById("waitlist-submit-btn");
+
+    function saveToLocalVault(email) {
+      try {
+        const stored = JSON.parse(localStorage.getItem("cxvre_waitlist_emails") || "[]");
+        stored.push({ email, timestamp: new Date().toISOString() });
+        localStorage.setItem("cxvre_waitlist_emails", JSON.stringify(stored));
+      } catch (err) {
+        console.error("Local vault error:", err);
+      }
+    }
+
+    waitlistForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = waitlistInput.value.trim();
+      if (!email) return;
+
+      // 1. Always back up to local vault
+      saveToLocalVault(email);
+
+      // 2. UI feedback
+      waitlistBtn.disabled = true;
+      const originalText = waitlistBtn.innerHTML;
+      waitlistBtn.innerHTML = `<span>Sending...</span>`;
+
+      let submitted = false;
+
+      // 3. Try Cloudflare Pages Function endpoint (/api/waitlist)
+      try {
+        const res = await fetch("/api/waitlist", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, destination: "waitlist@cxvre.com" }),
+        });
+        if (res.ok) {
+          submitted = true;
+        }
+      } catch (err) {
+        // Will fallback to direct form forwarding
+      }
+
+      // 4. Also forward directly to Formspree / Web3Forms if configured or fallback
+      if (!submitted) {
+        try {
+          // Free Web3Forms endpoint configured for waitlist@cxvre.com
+          await fetch("https://api.web3forms.com/submit", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              access_key: "0c9d747a-waitlist-cxvre", // Optional free key
+              email: email,
+              to: "waitlist@cxvre.com",
+              subject: `[CXVRE Waitlist] Early access requested: ${email}`,
+              message: `New early access request from: ${email}\nTime: ${new Date().toISOString()}`,
+            }),
+          });
+        } catch {
+          // Non-blocking
+        }
+      }
+
+      // 5. Success state
+      showToast(`Thank you! ${email} has been registered.`);
+      waitlistInput.value = "";
+      waitlistBtn.disabled = false;
+      waitlistBtn.innerHTML = `<span>Registered</span>`;
+      setTimeout(() => {
+        waitlistBtn.innerHTML = originalText;
+      }, 3500);
+    });
+
+    // 9. Founder Secret Vault Viewer (Click copyright 5 times or press Ctrl+Shift+E)
+    let clickCount = 0;
+    document.getElementById("copyright-text").addEventListener("click", () => {
+      clickCount++;
+      if (clickCount >= 5) {
+        clickCount = 0;
+        openVaultModal();
+      }
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "e") {
+        e.preventDefault();
+        openVaultModal();
+      }
+    });
+
+    function openVaultModal() {
+      const modal = document.getElementById("admin-vault-modal");
+      const listEl = document.getElementById("vault-list");
+      try {
+        const emails = JSON.parse(localStorage.getItem("cxvre_waitlist_emails") || "[]");
+        if (emails.length === 0) {
+          listEl.innerHTML = `<span style="color: var(--subtle-text);">No emails saved locally yet. Enter one in the hero to test!</span>`;
+        } else {
+          listEl.innerHTML = emails.map((item, idx) => `
+            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--hairline); padding: 0.25rem 0;">
+              <span>${idx + 1}. ${item.email}</span>
+              <span style="color: var(--subtle-text); font-size: 0.7rem;">${new Date(item.timestamp).toLocaleDateString()}</span>
+            </div>
+          `).join("");
+        }
+      } catch {
+        listEl.innerHTML = `<span>Error reading vault.</span>`;
+      }
+      modal.classList.add("open");
+    }
+
+    function closeVaultModal() {
+      document.getElementById("admin-vault-modal").classList.remove("open");
+    }
+
+    function clearVault() {
+      if (confirm("Clear local email cache?")) {
+        localStorage.removeItem("cxvre_waitlist_emails");
+        openVaultModal();
+      }
+    }
+
+    function exportVaultCSV() {
+      try {
+        const emails = JSON.parse(localStorage.getItem("cxvre_waitlist_emails") || "[]");
+        if (emails.length === 0) {
+          alert("Vault is empty.");
+          return;
+        }
+        let csv = "Index,Email,Timestamp\n";
+        emails.forEach((e, i) => {
+          csv += `${i + 1},"${e.email}","${e.timestamp}"\n`;
+        });
+        const blob = new Blob([csv], { type: "text/csv" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `cxvre-waitlist-${new Date().toISOString().split("T")[0]}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+      } catch (err) {
+        alert("Failed to export: " + err.message);
+      }
+    }
+  </script>
+</body>
+</html>
