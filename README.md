@@ -61,6 +61,22 @@ This runs:
 
 ---
 
+## Deploying on Railway or Render
+
+CXVRE uses native Node.js 22 SQLite (`node:sqlite`) and stores data at `/app/data/cxvre.db`. The repository includes `Dockerfile`, `render.yaml`, and `railway.json` preconfigured for Node 22 with health checks at `/api/health`.
+
+### Render (Blueprint)
+1. Open [Render Blueprint Deploy](https://render.com/deploy?repo=https://github.com/jhonrey-com/cxvre).
+2. Set `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_APP_URL`, and `ADMIN_ROUTE_HASH` (a random 64-character hex string).
+3. `render.yaml` automatically provisions a 1 GB persistent disk at `/app/data` and generates signing secrets.
+
+### Railway
+1. Create a new project from GitHub repo `jhonrey-com/cxvre` (Railway auto-detects `railway.json` and `Dockerfile`).
+2. Attach a **Volume** mounted at `/app/data`.
+3. Set `DATABASE_PATH=/app/data/cxvre.db`, `SESSION_HMAC_SECRET`, `ADMIN_RECOVERY_SECRET`, `ADMIN_MUTATION_SECRET`, `ADMIN_ROUTE_HASH`, and your public domain URL in `NEXT_PUBLIC_SITE_URL` / `NEXT_PUBLIC_APP_URL`.
+
+---
+
 ## License, Releases & Contacts
 
 - **License:** [MIT](./LICENSE)

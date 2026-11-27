@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: cxvre
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/health
+    disk:
+      name: cxvre-data
+      mountPath: /app/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_PATH
+        value: /app/data/cxvre.db
+      - key: NEXT_PUBLIC_APP_NAME
+        value: CXVRE
+      - key: NEXT_PUBLIC_SITE_URL
+        sync: false
+      - key: NEXT_PUBLIC_APP_URL
+        sync: false
+      - key: NEXT_PUBLIC_MAIN_DOMAIN
+        value: cxvre.com
+      - key: SESSION_HMAC_SECRET
+        generateValue: true
+      - key: ADMIN_RECOVERY_SECRET
+        generateValue: true
+      - key: ADMIN_MUTATION_SECRET
+        generateValue: true
+      - key: ADMIN_ROUTE_HASH
+        sync: false

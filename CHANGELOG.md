@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-11-28
+
+### Added
+- Added Node 22 production `Dockerfile`, `.dockerignore`, `render.yaml` (with `/app/data` persistent disk and `/api/health` check), and `railway.json` for one-click deployment on Render or Railway.
+- Added `"engines": { "node": ">=22.0.0" }` to `package.json` and Railway/Render deployment instructions to `README.md`.
+
 ## [1.4.1] - 2026-11-28
 
 ### Removed
